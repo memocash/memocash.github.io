@@ -125,3 +125,75 @@ pre code.hljs {
 .main .page-header {
     margin-top: 0;
 }
+
+
+/*
+ * Graph page runnable examples
+ */
+
+.graph-try {
+    margin-bottom: 20px;
+}
+.graph-try textarea,
+.graph-try-result {
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 13px;
+}
+.graph-try-editor {
+    position: relative;
+}
+/* The textarea and the highlighted copy behind it must lay text out identically. */
+.graph-try-editor pre,
+.graph-try-editor textarea {
+    margin: 0;
+    padding: 6px 12px;
+    border-width: 1px;
+    line-height: 19px;
+    white-space: pre;
+    word-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+}
+.graph-try-editor pre {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-color: transparent;
+}
+.graph-try-editor pre code {
+    display: inline-block;
+    white-space: pre;
+    padding: 0;
+    background: none;
+    font-size: inherit;
+    overflow: visible;
+}
+.graph-try-editor textarea {
+    position: relative;
+    display: block;
+    height: auto;
+    resize: vertical;
+    overflow: auto;
+    color: transparent;
+    caret-color: #333;
+    background: transparent;
+}
+.graph-try-actions {
+    margin: 10px 0;
+}
+.graph-try-actions .btn {
+    margin-right: 8px;
+}
+.graph-try-result {
+    max-height: 400px;
+    overflow: auto;
+    margin-bottom: 0;
+}
+.graph-try-result code {
+    white-space: pre;
+    background: none;
+    padding: 0;
+}

@@ -140,12 +140,16 @@ type Room {
         <span class="glyphicon glyphicon-link"></span>
     </a>
 </h2>
+<p>
+    The examples on this page are live: edit the query or its variables and press <strong>Run</strong>
+    (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>) to send it to <code>graph.cash</code> and see the response.
+</p>
 
 <h3>Newest posts</h3>
 <p>
     Page through recent posts. Pass <code>tx</code> with the oldest post's hash from the previous page to paginate.
 </p>
-<pre><code class="language-graphql">query Newest($limit: Uint32) {
+<pre class="graph-try" data-variables='{"limit": 5}'><code class="language-graphql">query Newest($limit: Uint32) {
   posts_newest(limit: $limit) {
     tx_hash
     text
@@ -157,7 +161,7 @@ type Room {
 }</code></pre>
 
 <h3>Single post and replies</h3>
-<pre><code class="language-graphql">query Post($hash: Hash!) {
+<pre class="graph-try" data-variables='{"hash": "5ad04533f741f1a90f61d3ab7339fa9d5e5365d386781176738e8e8b584b903e"}'><code class="language-graphql">query Post($hash: Hash!) {
   posts(txHashes: [$hash]) {
     tx_hash
     text
@@ -172,7 +176,7 @@ type Room {
 }</code></pre>
 
 <h3>Profile with recent posts</h3>
-<pre><code class="language-graphql">query Profile($address: Address!) {
+<pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">query Profile($address: Address!) {
   profiles(addresses: [$address]) {
     address
     name { name }
@@ -187,7 +191,7 @@ type Room {
 }</code></pre>
 
 <h3>Address transactions</h3>
-<pre><code class="language-graphql">query AddressTxs($address: Address!) {
+<pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">query AddressTxs($address: Address!) {
   address(address: $address) {
     txs(limit: 25) {
       hash
@@ -226,7 +230,7 @@ type Room {
 </p>
 
 <h3>All new posts</h3>
-<pre><code class="language-graphql">subscription {
+<pre class="graph-try"><code class="language-graphql">subscription {
   posts(hashes: []) {
     tx_hash
     text
@@ -238,7 +242,7 @@ type Room {
 }</code></pre>
 
 <h3>Replies and likes for specific posts</h3>
-<pre><code class="language-graphql">subscription Watch($hashes: [Hash!]) {
+<pre class="graph-try" data-variables='{"hashes": ["5ad04533f741f1a90f61d3ab7339fa9d5e5365d386781176738e8e8b584b903e"]}'><code class="language-graphql">subscription Watch($hashes: [Hash!]) {
   posts(hashes: $hashes) {
     tx_hash
     text
@@ -248,7 +252,7 @@ type Room {
 }</code></pre>
 
 <h3>Address activity</h3>
-<pre><code class="language-graphql">subscription Activity($address: Address!) {
+<pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">subscription Activity($address: Address!) {
   address(address: $address) {
     hash
     seen
@@ -256,7 +260,7 @@ type Room {
 }</code></pre>
 
 <h3>New blocks</h3>
-<pre><code class="language-graphql">subscription {
+<pre class="graph-try"><code class="language-graphql">subscription {
   blocks {
     hash
     height
@@ -269,8 +273,11 @@ type Room {
     Subscriptions use the <code>graphql-transport-ws</code> sub-protocol over a WebSocket.
     The minimum handshake is <code>connection_init</code> &rarr; <code>connection_ack</code>, then
     <code>subscribe</code> for each subscription, and <code>next</code> messages stream back.
+    The server closes connections that are idle for 60 seconds, so send a <code>ping</code> periodically
+    to keep a quiet subscription open.
 </p>
 <pre><code class="language-javascript">const ws = new WebSocket("wss://graph.cash/graphql", "graphql-transport-ws");
+let keepalive;
 
 ws.onopen = () =&gt; {
     ws.send(JSON.stringify({type: "connection_init"}));
@@ -286,12 +293,15 @@ ws.onmessage = (event) =&gt; {
                 query: "subscription { posts(hashes: []) { tx_hash text address } }"
             }
         }));
+        keepalive = setInterval(() =&gt; ws.send(JSON.stringify({type: "ping"})), 25000);
     } else if (msg.type === "next") {
         console.log("new post", msg.payload.data.posts);
     } else if (msg.type === "ping") {
         ws.send(JSON.stringify({type: "pong"}));
     }
-};</code></pre>
+};
+
+ws.onclose = () =&gt; clearInterval(keepalive);</code></pre>
 
 <br>
 
@@ -304,9 +314,10 @@ ws.onmessage = (event) =&gt; {
 </h2>
 <p>
     The graph supports broadcasting raw transactions. Sign the transaction client-side (for example with
-    <a href="#jmemo">JMemo</a>) and submit the hex-encoded raw transaction:
+    <a href="{{ '/jmemo/' | relative_url }}">JMemo</a>) and submit the hex-encoded raw transaction.
+    Paste a signed transaction into <code>raw</code> below to broadcast it from this page.
 </p>
-<pre><code class="language-graphql">mutation Broadcast($raw: String!) {
+<pre class="graph-try" data-variables='{"raw": ""}'><code class="language-graphql">mutation Broadcast($raw: String!) {
   broadcast(raw: $raw)
 }</code></pre>
 
@@ -335,3 +346,4 @@ ws.onmessage = (event) =&gt; {
     See the <a href="{{ '/example/posts-feed/' | relative_url }}">posts feed example</a> for a self-contained page that
     renders the live posts subscription and paginates with <code>posts_newest</code>.
 </p>
+<script type="text/javascript" src="{{ '/graph.js' | relative_url }}"></script>

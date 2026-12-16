@@ -6,6 +6,7 @@ exclude:
   - Gemfile.lock
   - vendor
   - README.md
+  - test
 
 # Use raw HTML markup; don't auto-generate IDs that conflict with our anchor scheme
 kramdown:
