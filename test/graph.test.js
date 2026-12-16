@@ -14,7 +14,8 @@ var read = function (file) {
     return fs.readFileSync(path.join(root, file), "utf8");
 };
 
-var w = new (require("jsdom").JSDOM)(read("graph.html"), {runScripts: "outside-only"}).window;
+var w = new (require("jsdom").JSDOM)(
+    "<style>" + read("doc.css") + "</style>" + read("graph.html"), {runScripts: "outside-only"}).window;
 var $ = w.$ = require("jquery")(w);
 w.hljs = require("highlight.js");
 
@@ -190,6 +191,22 @@ $(function () {
             });
         });
         assert.strictEqual(Object.keys(ids).length, 18);
+    });
+
+    test("every heading permalink has a unique target, a name and stays in the tab order", function () {
+        var $links = $("h2 a.anchor-link, h3 a.anchor-link");
+        assert.strictEqual($links.length, 16);
+        assert.strictEqual($("h3 a.anchor-link").length, 10);
+        $links.each(function () {
+            var $heading = $(this).parent();
+            var $targets = $(w.document.querySelectorAll(this.hash));
+            assert.strictEqual($targets.length, 1, this.hash + " targets");
+            assert.strictEqual($targets.next()[0], $heading[0], this.hash + " sits before its heading");
+            assert.strictEqual($(this).attr("aria-label"), "Link to " + $.trim($heading.text()));
+            assert.strictEqual($(this).find(".glyphicon").attr("aria-hidden"), "true");
+            // visibility: hidden would drop the link from the tab order.
+            assert.strictEqual(w.getComputedStyle(this).visibility, "visible", this.hash + " visibility");
+        });
     });
 
     var failed = 0;

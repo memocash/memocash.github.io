@@ -38,6 +38,17 @@ h3:hover a.anchor-link {
 a.anchor-link:hover {
     color: #0b97c4;
 }
+/* Named permalinks stay in the tab order: faded out instead of hidden, shown on hover or keyboard focus. */
+h2 a.anchor-link[aria-label],
+h3 a.anchor-link[aria-label] {
+    visibility: visible;
+    opacity: 0;
+}
+h2:hover a.anchor-link[aria-label],
+h3:hover a.anchor-link[aria-label],
+a.anchor-link[aria-label]:focus {
+    opacity: 1;
+}
 
 pre {
     margin: 10px 0;

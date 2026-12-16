@@ -22,8 +22,8 @@ section: graph
 <a class="anchor" id="graph-endpoint"></a>
 <h2>
     Endpoint
-    <a class="anchor-link" href="#graph-endpoint">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Endpoint" href="#graph-endpoint">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <p>
@@ -45,8 +45,8 @@ section: graph
 <a class="anchor" id="graph-schema"></a>
 <h2>
     Schema
-    <a class="anchor-link" href="#graph-schema">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Schema" href="#graph-schema">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <p>
@@ -136,8 +136,8 @@ type Room {
 <a class="anchor" id="graph-queries"></a>
 <h2>
     Queries
-    <a class="anchor-link" href="#graph-queries">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Queries" href="#graph-queries">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <p>
@@ -145,7 +145,13 @@ type Room {
     (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>) to send it to <code>graph.cash</code> and see the response.
 </p>
 
-<h3>Newest posts</h3>
+<a class="anchor" id="graph-query-newest-posts"></a>
+<h3>
+    Newest posts
+    <a class="anchor-link" aria-label="Link to Newest posts" href="#graph-query-newest-posts">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <p>
     Page through recent posts. Pass <code>tx</code> with the oldest post's hash from the previous page to paginate.
 </p>
@@ -160,7 +166,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Single post and replies</h3>
+<a class="anchor" id="graph-query-post-replies"></a>
+<h3>
+    Single post and replies
+    <a class="anchor-link" aria-label="Link to Single post and replies" href="#graph-query-post-replies">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try" data-variables='{"hash": "5ad04533f741f1a90f61d3ab7339fa9d5e5365d386781176738e8e8b584b903e"}'><code class="language-graphql">query Post($hash: Hash!) {
   posts(txHashes: [$hash]) {
     tx_hash
@@ -175,7 +187,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Profile with recent posts</h3>
+<a class="anchor" id="graph-query-profile"></a>
+<h3>
+    Profile with recent posts
+    <a class="anchor-link" aria-label="Link to Profile with recent posts" href="#graph-query-profile">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">query Profile($address: Address!) {
   profiles(addresses: [$address]) {
     address
@@ -190,7 +208,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Address transactions</h3>
+<a class="anchor" id="graph-query-address-txs"></a>
+<h3>
+    Address transactions
+    <a class="anchor-link" aria-label="Link to Address transactions" href="#graph-query-address-txs">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">query AddressTxs($address: Address!) {
   address(address: $address) {
     txs(limit: 25) {
@@ -201,7 +225,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Calling from JavaScript</h3>
+<a class="anchor" id="graph-query-javascript"></a>
+<h3>
+    Calling from JavaScript
+    <a class="anchor-link" aria-label="Link to Calling from JavaScript" href="#graph-query-javascript">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre><code class="language-javascript">async function graphql(query, variables) {
     const res = await fetch("https://graph.cash/graphql", {
         method: "POST",
@@ -220,8 +250,8 @@ type Room {
 <a class="anchor" id="graph-subscriptions"></a>
 <h2>
     Subscriptions
-    <a class="anchor-link" href="#graph-subscriptions">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Subscriptions" href="#graph-subscriptions">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <p>
@@ -229,7 +259,13 @@ type Room {
     to receive every new post on the network; pass specific hashes to receive replies and likes for those posts.
 </p>
 
-<h3>All new posts</h3>
+<a class="anchor" id="graph-subscription-posts"></a>
+<h3>
+    All new posts
+    <a class="anchor-link" aria-label="Link to All new posts" href="#graph-subscription-posts">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try"><code class="language-graphql">subscription {
   posts(hashes: []) {
     tx_hash
@@ -241,7 +277,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Replies and likes for specific posts</h3>
+<a class="anchor" id="graph-subscription-replies-likes"></a>
+<h3>
+    Replies and likes for specific posts
+    <a class="anchor-link" aria-label="Link to Replies and likes for specific posts" href="#graph-subscription-replies-likes">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try" data-variables='{"hashes": ["5ad04533f741f1a90f61d3ab7339fa9d5e5365d386781176738e8e8b584b903e"]}'><code class="language-graphql">subscription Watch($hashes: [Hash!]) {
   posts(hashes: $hashes) {
     tx_hash
@@ -251,7 +293,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Address activity</h3>
+<a class="anchor" id="graph-subscription-address"></a>
+<h3>
+    Address activity
+    <a class="anchor-link" aria-label="Link to Address activity" href="#graph-subscription-address">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try" data-variables='{"address": "1DKeafRScaQNn5co8Aa9s43P4d59J5bk7J"}'><code class="language-graphql">subscription Activity($address: Address!) {
   address(address: $address) {
     hash
@@ -259,7 +307,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>New blocks</h3>
+<a class="anchor" id="graph-subscription-blocks"></a>
+<h3>
+    New blocks
+    <a class="anchor-link" aria-label="Link to New blocks" href="#graph-subscription-blocks">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <pre class="graph-try"><code class="language-graphql">subscription {
   blocks {
     hash
@@ -268,7 +322,13 @@ type Room {
   }
 }</code></pre>
 
-<h3>Connecting from JavaScript</h3>
+<a class="anchor" id="graph-subscription-javascript"></a>
+<h3>
+    Connecting from JavaScript
+    <a class="anchor-link" aria-label="Link to Connecting from JavaScript" href="#graph-subscription-javascript">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
+    </a>
+</h3>
 <p>
     Subscriptions use the <code>graphql-transport-ws</code> sub-protocol over a WebSocket.
     The minimum handshake is <code>connection_init</code> &rarr; <code>connection_ack</code>, then
@@ -308,8 +368,8 @@ ws.onclose = () =&gt; clearInterval(keepalive);</code></pre>
 <a class="anchor" id="graph-mutations"></a>
 <h2>
     Mutations
-    <a class="anchor-link" href="#graph-mutations">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Mutations" href="#graph-mutations">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <p>
@@ -326,8 +386,8 @@ ws.onclose = () =&gt; clearInterval(keepalive);</code></pre>
 <a class="anchor" id="graph-scalars"></a>
 <h2>
     Scalars
-    <a class="anchor-link" href="#graph-scalars">
-        <span class="glyphicon glyphicon-link"></span>
+    <a class="anchor-link" aria-label="Link to Scalars" href="#graph-scalars">
+        <span class="glyphicon glyphicon-link" aria-hidden="true"></span>
     </a>
 </h2>
 <ul>
