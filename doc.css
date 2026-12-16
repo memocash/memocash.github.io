@@ -146,7 +146,7 @@ pre code.hljs {
     margin-bottom: 20px;
 }
 .graph-try textarea,
-.graph-try-result {
+.graph-try-result pre {
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
     font-size: 13px;
 }
@@ -198,13 +198,60 @@ pre code.hljs {
 .graph-try-actions .btn {
     margin-right: 8px;
 }
-.graph-try-result {
+.graph-try-tools {
+    display: none;
+    margin-bottom: 5px;
+}
+.graph-try-has-json .graph-try-tools {
+    display: block;
+}
+.graph-try-copy-status {
+    margin-left: 6px;
+    font-size: 12px;
+}
+.graph-try-result pre {
     max-height: 400px;
     overflow: auto;
-    margin-bottom: 0;
+    margin: 0;
 }
-.graph-try-result code {
+.graph-try-result pre code.hljs {
+    display: block;
     white-space: pre;
     background: none;
+    /* Gutter for the outermost toggle. */
+    padding: 0 0 0 2ch;
+    overflow: visible;
+}
+.graph-json-value + .graph-json-value {
+    margin-top: 19px;
+}
+/* Sits over the last two spaces of the indentation, so it adds no width and no text. */
+.graph-json-toggle {
+    width: 2ch;
+    margin: 0 0 0 -2ch;
     padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #999;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.graph-json-toggle:hover {
+    color: #333;
+}
+.graph-json-toggle::before {
+    content: "\25BE";
+}
+.graph-json-toggle[aria-expanded="false"]::before {
+    content: "\25B8";
+}
+.graph-json-collapsed > .graph-json-children {
+    display: none;
+}
+.graph-json-collapsed > .graph-json-summary::before {
+    content: " " attr(data-summary) " ";
+    color: #999;
+    font-style: italic;
 }

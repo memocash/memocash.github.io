@@ -51,7 +51,15 @@
         "    <button type='button' class='btn btn-default btn-sm graph-try-reset'>Reset</button>" +
         "    <span class='text-muted graph-try-status'></span>" +
         "  </div>" +
-        "  <pre class='graph-try-result' style='display:none'><code class='language-json'></code></pre>" +
+        "  <div class='graph-try-result' style='display:none'>" +
+        "    <div class='graph-try-tools'>" +
+        "      <button type='button' class='btn btn-default btn-xs graph-try-copy'>Copy</button>" +
+        "      <button type='button' class='btn btn-default btn-xs graph-try-collapse'>Collapse all</button>" +
+        "      <button type='button' class='btn btn-default btn-xs graph-try-expand'>Expand all</button>" +
+        "      <span class='text-muted graph-try-copy-status' role='status'></span>" +
+        "    </div>" +
+        "    <pre><code class='hljs'></code></pre>" +
+        "  </div>" +
         "</div>";
 
     function highlight($textarea) {
@@ -91,6 +99,61 @@
         return false;
     }
 
+    /**
+     * Builds a collapsible view of a JSON value. Its text is exactly JSON.stringify(value, null, 2), so
+     * selecting and copying it gives valid JSON; toggles and collapsed summaries carry no text of their own.
+     * @param {*} value
+     * @param {string} indent - Indentation of the line the value starts on.
+     * @param {string} name - What the toggle controls, for its accessible name.
+     * @returns {Array} Nodes to append: a toggle when the value has children, then the value. The toggle holds
+     *     its node as data and its nesting depth as an attribute, so neither has to be searched for.
+     */
+    function jsonNodes(value, indent, name) {
+        if (value === null || typeof value !== "object") {
+            var type = value === null || typeof value === "boolean" ? "literal" : typeof value;
+            return [$("<span>").addClass("hljs-" + type).text(JSON.stringify(value))[0]];
+        }
+        var isArray = $.isArray(value);
+        var keys = isArray ? value : Object.keys(value);
+        if (!keys.length) {
+            return [document.createTextNode(isArray ? "[]" : "{}")];
+        }
+        var $children = $("<span class='graph-json-children'>");
+        for (var i = 0; i < keys.length; i++) {
+            $children.append(document.createTextNode("\n" + indent + "  "));
+            var child = jsonNodes(isArray ? value[i] : value[keys[i]], indent + "  ", isArray ? "item " + i : keys[i]);
+            // The toggle goes ahead of the key, over the indentation.
+            if (child.length > 1) {
+                $children.append(child.shift());
+            }
+            if (!isArray) {
+                $children.append($("<span class='hljs-attr'>").text(JSON.stringify(keys[i])), ": ");
+            }
+            $children.append(child, i < keys.length - 1 ? "," : "");
+        }
+        $children.append(document.createTextNode("\n" + indent));
+        var summary = keys.length + (isArray ? " item" : " key") + (keys.length === 1 ? "" : "s");
+        var $node = $("<span class='graph-json-node'>").append(
+            isArray ? "[" : "{",
+            $children,
+            $("<span class='graph-json-summary'>").attr("data-summary", summary),
+            isArray ? "]" : "}");
+        var $toggle = $("<button type='button' class='graph-json-toggle' aria-expanded='true'>")
+            .attr({"aria-label": "Toggle " + name, "data-depth": indent.length / 2})
+            .data("node", $node);
+        return [$toggle[0], $node[0]];
+    }
+
+    /**
+     * @param {jQuery} $toggles
+     * @param {boolean} collapsed
+     */
+    function setCollapsed($toggles, collapsed) {
+        $toggles.attr("aria-expanded", String(!collapsed)).each(function () {
+            $(this).data("node").toggleClass("graph-json-collapsed", collapsed);
+        });
+    }
+
     var widgetCount = 0;
 
     function setup($pre) {
@@ -112,6 +175,13 @@
         var $run = $el.find(".graph-try-run");
         var $status = $el.find(".graph-try-status");
         var $result = $el.find(".graph-try-result");
+        var $code = $result.find("code");
+        var $copyStatus = $el.find(".graph-try-copy-status");
+        var copyTimer;
+        // Bumped whenever the shown result changes or a copy starts, so an earlier copy's outcome is ignored.
+        var copyRevision = 0;
+        // Full text of each JSON value on show, newest first, for Copy.
+        var raw = [];
         var ws;
         var pingTimer;
         // Bumped by every Run and Reset so a response from an earlier run is ignored.
@@ -125,12 +195,40 @@
             highlight($query);
             highlight($variables);
             $status.text("");
+            clearCopyStatus();
             $result.hide();
         }
 
-        function show(text) {
-            var $code = $result.show().find("code").text(text);
-            hljs.highlightBlock($code[0]);
+        function clearCopyStatus() {
+            copyRevision++;
+            clearTimeout(copyTimer);
+            $copyStatus.text("");
+        }
+
+        function showText(text) {
+            clearCopyStatus();
+            raw = [];
+            $code.text(text);
+            $result.removeClass("graph-try-has-json").show();
+        }
+
+        /**
+         * @param {*} value
+         * @param {boolean=} prepend - Add above the values already shown instead of replacing them.
+         * @returns {number} How many values are shown.
+         */
+        function showJson(value, prepend) {
+            clearCopyStatus();
+            if (!prepend || !raw.length) {
+                raw = [];
+                $code.empty();
+            }
+            raw.unshift(JSON.stringify(value, null, 2));
+            raw.length = Math.min(raw.length, MaxEvents);
+            $code.prepend($("<div class='graph-json-value'>").append(jsonNodes(value, "", "response")));
+            $code.children().slice(MaxEvents).remove();
+            $result.addClass("graph-try-has-json").show();
+            return raw.length;
         }
 
         function stop() {
@@ -156,7 +254,7 @@
                 payload.variables = $.trim($variables.val()) ? JSON.parse($variables.val()) : {};
             } catch (e) {
                 $status.text("");
-                show("Variables are not valid JSON: " + e.message);
+                showText("Variables are not valid JSON: " + e.message);
                 return;
             }
             if (isSubscription(payload.query)) {
@@ -181,20 +279,19 @@
                     }
                     $status.text((xhr.status || "Request failed") + " · " + (Date.now() - start) + " ms");
                     if (xhr.responseJSON) {
-                        show(JSON.stringify(xhr.responseJSON, null, 2));
+                        showJson(xhr.responseJSON);
                     } else {
-                        show(xhr.responseText || "No response from " + GraphHttpUrl);
+                        showText(xhr.responseText || "No response from " + GraphHttpUrl);
                     }
                 }
             });
         }
 
         function subscribe(payload) {
-            var events = [];
             var socket = ws = new WebSocket(GraphWsUrl, "graphql-transport-ws");
             $run.text("Stop");
             $status.text("Connecting...");
-            show("");
+            showText("");
             socket.onopen = function () {
                 socket.send(JSON.stringify({type: "connection_init"}));
             };
@@ -207,16 +304,14 @@
                             socket.send(JSON.stringify({type: "ping"}));
                         }, PingInterval);
                         $status.text("Listening · 0 events");
-                        show("Waiting for events...");
+                        showText("Waiting for events...");
                         break;
                     case "next":
                     case "error":
                         // Newest first.
-                        events.unshift(JSON.stringify(msg.payload, null, 2));
-                        events.length = Math.min(events.length, MaxEvents);
-                        show(events.join("\n\n"));
+                        var count = showJson(msg.payload, true);
                         if (msg.type === "next") {
-                            $status.text("Listening · " + events.length + " event" + (events.length === 1 ? "" : "s"));
+                            $status.text("Listening · " + count + " event" + (count === 1 ? "" : "s"));
                             break;
                         }
                     // An error ends the subscription, same as complete.
@@ -238,6 +333,41 @@
 
         $run.click(run);
         $el.find(".graph-try-reset").click(reset);
+        $result.on("click", ".graph-json-toggle", function () {
+            setCollapsed($(this), $(this).attr("aria-expanded") === "true");
+        });
+        // Collapse all keeps the response, its "data" and each field under it open, so the results stay listed.
+        $el.find(".graph-try-collapse").click(function () {
+            setCollapsed($code.find(".graph-json-toggle").filter(function () {
+                return $(this).attr("data-depth") >= 3;
+            }), true);
+        });
+        $el.find(".graph-try-expand").click(function () {
+            setCollapsed($code.find(".graph-json-toggle"), false);
+        });
+        // Copies the whole response, including anything collapsed.
+        $el.find(".graph-try-copy").click(function () {
+            clearCopyStatus();
+            var revision = copyRevision;
+            var done = function (message) {
+                if (revision !== copyRevision) {
+                    return;
+                }
+                $copyStatus.text(message);
+                copyTimer = setTimeout(clearCopyStatus, message === "Copied" ? 1500 : 8000);
+            };
+            var failed = function () {
+                done("Copy failed. Expand all and select the response.");
+            };
+            try {
+                navigator.clipboard.writeText(raw.join("\n\n")).then(function () {
+                    done("Copied");
+                }, failed);
+            } catch (e) {
+                // No clipboard API, as on a page not served over HTTPS.
+                failed();
+            }
+        });
         $query.add($variables).keydown(function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                 run();
